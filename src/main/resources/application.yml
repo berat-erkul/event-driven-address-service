@@ -1,0 +1,30 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: address-service
+  kafka:
+    bootstrap-servers: localhost:9094
+    consumer:
+      # FARKLI group.id → notification-service ile bağımsız offset tutacak → fanout.
+      group-id: address-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.berat.*,*"
+        spring.json.type.mapping: "com.berat.userservice.event.UserCreatedEvent:com.berat.addressservice.event.UserCreatedEvent"
+    listener:
+      ack-mode: MANUAL_IMMEDIATE
+
+app:
+  kafka:
+    topics:
+      user-created: user_service.user_created.0
+
+logging:
+  level:
+    org.apache.kafka: WARN
+    com.berat: INFO
